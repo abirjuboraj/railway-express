@@ -3,7 +3,7 @@
 ## Project
 - Railway Ticket Booking System for Bangladesh: a learning/portfolio demo, **not** a live real-money service.
 - Approved stack: **Next.js** web app + **Express/TypeScript** API (separate apps), **MongoDB Atlas**, **Better Auth** in the web app, **shadcn/ui + Tailwind**, **Framer Motion** for the single hero animation, **Zod**, **Vitest + Supertest + Playwright + React Testing Library**, **Vercel assumed**, **SSLCOMMERZ sandbox only**.
-- Repo has one Git root. `docs/` holds approved planning; `server/` is a partially built Express app with express, mongodb, dotenv, TypeScript and tsx, and a verified Atlas connection via `server/.env`; `client/railway-express/` is the Next.js app with premium navbar/hero and a CC BY-SA 4.0 Bangladesh train photo whose visible credit must be preserved. No root `package.json`, root lockfile, or nested client Git repo. No CI config or verified test suite exists yet.
+- Repo has one Git root. `docs/` holds approved planning; `server/` is a partially built Express app with express, mongodb, dotenv, TypeScript and tsx, a verified Atlas connection via `server/.env`, and a Better Auth session module (`session.model/service/middleware/controller/routes`) that protects `GET /api/v1/trains` and exposes `GET /api/v1/session`. Both apps use `DB_NAME=railway-express` and the same `BETTER_AUTH_SECRET`; Better Auth signs the session cookie as `token.signature`, so Express verifies the HMAC before looking up the token; `client/railway-express/` is the Next.js app with premium homepage sections, a CC BY-SA 4.0 Bangladesh train photo whose visible credit must be preserved, and Better Auth sign-up/sign-in config using `lib/auth.ts`, `lib/auth-client.ts`, `/api/auth/[...all]`, `/signup`, and `/signin`. The navbar has one animated user dropdown (Dashboard, Update profile, Sign out). `/dashboard` is the single role-based dashboard: Passenger layout for Passenger, Admin layout for Admin/Operator; `/admin` was removed. `/dashboard/users` changes user roles through `lib/api.ts`. Backend has an admin module (`admin.model/service/controller/routes`) with `requireAuth + requireRole('Admin')` before data retrieval. Client auth env values are in `client/.env` (git-ignored). No root `package.json`, root lockfile, or nested client Git repo. No CI config or verified test suite exists yet.
 - If future code/config conflicts with approved docs, stop and ask. Do not silently pick one.
 
 ## Non-negotiables
@@ -13,6 +13,8 @@
 - Follow existing database and API documentation exactly.
 - Do not add cancellation, refunds, amendments, waitlists, seat numbers/classes, intermediate-station routing, real payments, real email/SMS, or official railway data.
 - Explain important changes in beginner-friendly language.
+- Use shadcn/ui components for UI primitives whenever a suitable one exists; do not hand-roll equivalent buttons, inputs, dialogs, menus or cards. Tailwind utilities are fine for layout and one-off styling.
+- Keep all frontend API calls in `client/railway-express/lib/api.ts`; do not scatter `fetch` calls across components.
 
 ## Structure and module boundaries
 - Keep **two separate apps**: website (Next.js, Better Auth UI) and API (Express modular monolith). Website calls API over HTTPS JSON; both use the same MongoDB. Do not merge them into one app.
