@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="title desc">
+  <title id="title">Green intercity train illustration</title>
+  <desc id="desc">Original stylized train with amber stripe, no official railway branding.</desc>
+
+  <g fill="#073B2A" opacity="0.35">
+    <rect x="40" y="332" width="640" height="4" rx="2" />
+    <rect x="40" y="356" width="640" height="4" rx="2" />
+    <rect x="90" y="338" width="6" height="16" rx="2" />
+    <rect x="170" y="338" width="6" height="16" rx="2" />
+    <rect x="250" y="338" width="6" height="16" rx="2" />
+    <rect x="330" y="338" width="6" height="16" rx="2" />
+    <rect x="410" y="338" width="6" height="16" rx="2" />
+    <rect x="490" y="338" width="6" height="16" rx="2" />
+    <rect x="570" y="338" width="6" height="16" rx="2" />
+  </g>
+
+  <rect x="62" y="104" width="566" height="172" rx="30" fill="#F7F9F6" stroke="#0B6B47" stroke-width="8" />
+  <path d="M70 238 H620 V258 Q620 276 602 276 H88 Q70 276 70 258 Z" fill="#0B6B47" />
+  <rect x="70" y="230" width="550" height="8" fill="#C9963D" />
+
+  <g fill="#073B2A">
+    <rect x="122" y="138" width="76" height="58" rx="12" />
+    <rect x="216" y="138" width="76" height="58" rx="12" />
+    <rect x="310" y="138" width="76" height="58" rx="12" />
+    <rect x="404" y="138" width="76" height="58" rx="12" />
+  </g>
+
+  <path d="M500 132 H574 Q600 132 604 158 L618 222 H500 Z" fill="#073B2A" />
+  <path d="M514 150 H568 Q582 150 586 166 L592 196 H514 Z" fill="#79B59A" />
+  <circle cx="610" cy="246" r="10" fill="#C9963D" />
+
+  <text x="360" y="216" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#0B6B47">
+    Rail Express
+  </text>
+
+  <g>
+    <circle cx="176" cy="304" r="24" fill="#15261F" />
+    <circle cx="176" cy="304" r="8" fill="#F7F9F6" />
+    <circle cx="300" cy="304" r="24" fill="#15261F" />
+    <circle cx="300" cy="304" r="8" fill="#F7F9F6" />
+    <circle cx="424" cy="304" r="24" fill="#15261F" />
+    <circle cx="424" cy="304" r="8" fill="#F7F9F6" />
+    <circle cx="548" cy="304" r="24" fill="#15261F" />
+    <circle cx="548" cy="304" r="8" fill="#F7F9F6" />
+  </g>
+</svg>
