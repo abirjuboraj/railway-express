@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { Check, TrainFront } from "lucide-react"
 import Link from "next/link"
 
@@ -38,7 +39,9 @@ export default function SigninPage() {
         </section>
 
         <section className="flex items-center justify-center px-5 py-12 sm:px-10">
-          <SigninForm />
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading sign in…</p>}>
+            <SigninForm />
+          </Suspense>
         </section>
       </div>
     </main>

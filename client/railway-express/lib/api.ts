@@ -11,6 +11,24 @@ export type AdminUser = {
   isActive?: boolean;
 };
 
+export type TrainType = "Express" | "Local" | "Other";
+
+export type Train = {
+  _id?: string;
+  trainNumber: string;
+  name: string;
+  type: TrainType;
+  origin: string;
+  destination: string;
+  departureTime: string;
+  arrivalTime: string;
+  fareBDT: number;
+  isActive: boolean;
+  createdBy?: string;
+};
+
+export type CreateTrainInput = Omit<Train, "_id" | "isActive">;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
@@ -32,6 +50,35 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   session: {
     getCurrent: () => request<{ data: { user: AdminUser; session: { expiresAt: string } } }>("/session"),
+  },
+  search: {
+    trains: (params: { from: string; to: string; date?: string; passengers?: number }) => {
+      const query = new URLSearchParams();
+      query.set("from", params.from);
+      query.set("to", params.to);
+      if (params.date) query.set("date", params.date);
+      if (params.passengers) query.set("passengers", String(params.passengers));
+      return request<{ data: Train[] }>(`/search/trains?${query.toString()}`);
+    },
+    train: (id: string) => request<{ data: Train }>(`/search/trains/${encodeURIComponent(id)}`),
+  },
+  trains: {
+    list: () => request<{ data: Train[] }>("/trains"),
+    create: (input: CreateTrainInput) =>
+      request<{ data: Train }>("/trains", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    get: (id: string) => request<{ data: Train }>(`/trains/${encodeURIComponent(id)}`),
+    update: (id: string, input: CreateTrainInput) =>
+      request<{ data: Train }>(`/trains/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      }),
+    deactivate: (id: string) =>
+      request<{ data: Train }>(`/trains/${encodeURIComponent(id)}/deactivate`, {
+        method: "PATCH",
+      }),
   },
   admin: {
     listUsers: () => request<{ data: AdminUser[] }>("/admin/users"),

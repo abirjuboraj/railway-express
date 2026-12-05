@@ -3,15 +3,13 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, Lock, Mail } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
-
-const fieldClass =
-  "flex h-11 items-center gap-2 rounded-md border border-border bg-card px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-
-const labelClass = "mb-1.5 block text-xs font-medium text-foreground"
 
 export function SigninForm() {
   const [email, setEmail] = useState("")
@@ -19,7 +17,9 @@ export function SigninForm() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const router = useRouter()
+  const params = useSearchParams()
   const reduceMotion = useReducedMotion()
+  const callbackURL = params.get("callbackURL") || "/"
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -29,7 +29,7 @@ export function SigninForm() {
     const result = await authClient.signIn.email({
       email,
       password,
-      callbackURL: "/",
+      callbackURL,
     })
 
     setPending(false)
@@ -39,7 +39,7 @@ export function SigninForm() {
       return
     }
 
-    router.push("/")
+    router.push(callbackURL)
     router.refresh()
   }
 
@@ -60,40 +60,36 @@ export function SigninForm() {
       </div>
 
       <div className="mt-8 space-y-4">
-        <div>
-          <label className={labelClass} htmlFor="email">
-            Email address
-          </label>
-          <div className={fieldClass}>
-            <Mail className="size-4 shrink-0 text-primary" />
-            <input
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email address</Label>
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
+            <Input
               id="email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              required
               autoComplete="email"
               placeholder="you@example.com"
-              className="min-w-0 flex-1 bg-transparent placeholder:text-muted-foreground/70"
+              className="pl-9"
+              required
             />
           </div>
         </div>
 
-        <div>
-          <label className={labelClass} htmlFor="password">
-            Password
-          </label>
-          <div className={fieldClass}>
-            <Lock className="size-4 shrink-0 text-primary" />
-            <input
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
+            <Input
               id="password"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              required
               autoComplete="current-password"
               placeholder="Your password"
-              className="min-w-0 flex-1 bg-transparent placeholder:text-muted-foreground/70"
+              className="pl-9"
+              required
             />
           </div>
         </div>
@@ -105,26 +101,16 @@ export function SigninForm() {
         </p>
       )}
 
-      <motion.button
-        type="submit"
-        disabled={pending}
-        whileHover={reduceMotion ? undefined : { y: -1 }}
-        whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-        className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary font-medium text-primary-foreground transition hover:bg-board disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="mt-7 w-full gap-2">
         {pending ? "Signing in…" : "Sign in"}
         {!pending && <ArrowRight className="size-4" />}
-      </motion.button>
+      </Button>
 
       <p className="mt-6 text-xs text-muted-foreground">
         New here?{" "}
         <Link href="/signup" className="font-medium text-primary hover:underline">
           Create an account
         </Link>
-      </p>
-
-      <p className="mt-4 text-[11px] leading-5 text-muted-foreground">
-        Password reset is simulated in this demo. No real email is sent.
       </p>
     </motion.form>
   )

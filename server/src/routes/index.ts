@@ -2,6 +2,7 @@ import { Router } from "express";
 import adminRouter from "../modules/admin/admin.routes.ts";
 import availabilityRouter from "../modules/availability/availability.route.ts";
 import paymentRouter from "../modules/payment/payment.routes.ts";
+import searchRouter from "../modules/search/search.routes.ts";
 import sessionRouter from "../modules/session/session.routes.ts";
 import trainRouter from "../modules/train/train.routes.ts";
 
@@ -11,6 +12,7 @@ router.use("/admin/users", adminRouter);
 router.use("/availability", availabilityRouter);
 router.use("/trains", trainRouter);
 router.use("/payments", paymentRouter);
+router.use("/search", searchRouter);
 router.use("/session", sessionRouter);
 
 

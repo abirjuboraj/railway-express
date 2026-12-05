@@ -21,6 +21,10 @@ Better Auth owns these collections. We only read from them and add two custom fi
 | `image` | string | No | Profile image URL |
 | `role` | string | Yes | **Custom field**: `Passenger`, `Operator`, `Admin` |
 | `isActive` | boolean | Yes | **Custom field**: default `true` |
+| `phone` | string | No | **Custom field**: added by product owner on 2026-12-05 for booking contact prefill |
+| `age` | number | No | **Custom field**: added by product owner on 2026-12-05 for traveller prefill |
+| `gender` | string | No | **Custom field**: `Male`, `Female`, `Other`; added 2026-12-05 |
+| `idNumber` | string | No | **Custom field**: added 2026-12-05 for optional traveller ID prefill |
 | `createdAt`, `updatedAt` | date | Yes | Managed by Better Auth |
 
 Example (illustrative — Better Auth may add internal fields):

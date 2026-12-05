@@ -31,6 +31,30 @@ export const auth = betterAuth({
         input: false,
         returned: true,
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+        returned: true,
+      },
+      age: {
+        type: "number",
+        required: false,
+        input: true,
+        returned: true,
+      },
+      gender: {
+        type: ["Male", "Female", "Other"],
+        required: false,
+        input: true,
+        returned: true,
+      },
+      idNumber: {
+        type: "string",
+        required: false,
+        input: true,
+        returned: true,
+      },
     },
   },
 });

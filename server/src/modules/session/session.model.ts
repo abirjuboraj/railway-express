@@ -18,6 +18,10 @@ export interface IUser {
   emailVerified?: boolean;
   role?: "Passenger" | "Operator" | "Admin" | string;
   isActive?: boolean;
+  phone?: string;
+  age?: number;
+  gender?: "Male" | "Female" | "Other";
+  idNumber?: string;
 }
 
 export const sessionCollection = db.collection<ISession>("session");
