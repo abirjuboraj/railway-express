@@ -1,19 +1,19 @@
 import type { Request, Response } from "express";
 
-import { searchTrainsByRoute } from "./search.service.ts";
+import { listAllTrains, searchTrainsByRoute } from "./search.service.ts";
 
 const searchTrains = async (req: Request, res: Response) => {
-  const from = String(req.query.from ?? "");
-  const to = String(req.query.to ?? "");
+  const from = String(req.query.from ?? "").trim();
+  const to = String(req.query.to ?? "").trim();
 
-  if (!from.trim() || !to.trim()) {
+  if (Boolean(from) !== Boolean(to)) {
     res.status(400).send({
-      error: { code: "VALIDATION_ERROR", message: "from and to are required." },
+      error: { code: "VALIDATION_ERROR", message: "Provide both from and to, or neither." },
     });
     return;
   }
 
-  const trains = await searchTrainsByRoute(from, to);
+  const trains = from && to ? await searchTrainsByRoute(from, to) : await listAllTrains();
   res.send({ data: trains });
 };
 

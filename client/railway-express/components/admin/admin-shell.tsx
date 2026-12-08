@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CalendarDays,
   ClipboardList,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   ScrollText,
@@ -35,6 +36,7 @@ const groups = [
     label: "Operations",
     links: [
       { label: "Bookings", href: "/dashboard/bookings", icon: ClipboardList },
+      { label: "Transactions", href: "/dashboard/transactions", icon: CreditCard },
       { label: "Trains", href: "/dashboard/trains", icon: TrainFront },
       { label: "Schedules", href: "/dashboard/schedules", icon: CalendarDays },
     ],

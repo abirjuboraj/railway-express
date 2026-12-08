@@ -31,21 +31,28 @@ export function SearchPageContent() {
   const to = params.get("to") ?? ""
   const date = params.get("date") ?? ""
   const passengers = Number(params.get("passengers")) || 1
+  const hasRoute = Boolean(from && to)
 
   const [trains, setTrains] = useState<Train[]>([])
-  const [loading, setLoading] = useState(Boolean(from && to))
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { data: session, isPending: sessionPending } = authClient.useSession()
 
   useEffect(() => {
-    if (!from || !to) return
+    queueMicrotask(() => {
+      setLoading(true)
+      setError(null)
+    })
 
-    api.search
-      .trains({ from, to, date, passengers })
+    const request = hasRoute
+      ? api.search.trains({ from, to, date, passengers })
+      : api.search.trains()
+
+    request
       .then((result) => setTrains(result.data))
       .catch(() => setError("We couldn't load trains. Check that the API server is running."))
       .finally(() => setLoading(false))
-  }, [from, to, date, passengers])
+  }, [from, to, date, passengers, hasRoute])
 
   function bookingHref(trainId: string) {
     const query = new URLSearchParams({
@@ -74,18 +81,22 @@ export function SearchPageContent() {
 
         <section className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-foreground">Available trains</h2>
-            <Badge variant="secondary">Date shown only — schedules later</Badge>
+            <h2 className="text-lg font-semibold text-foreground">
+              {hasRoute ? "Available trains" : "All active trains"}
+            </h2>
+            <Badge variant="secondary">
+              {hasRoute ? "Date shown only — schedules later" : "All routes"}
+            </Badge>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2">
               <MapPin className="size-4 text-primary" />
-              {from} → {to}
+              {hasRoute ? `${from} → ${to}` : "All routes"}
             </span>
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="size-4 text-primary" />
-              {date || "Date not set"}
+              {date || "All dates"}
             </span>
             <span className="inline-flex items-center gap-2">
               <Users className="size-4 text-primary" />
@@ -119,7 +130,9 @@ export function SearchPageContent() {
                       <div className="flex flex-col items-center gap-2 py-12 text-center">
                         <Search className="size-6 text-muted-foreground" />
                         <p className="text-sm font-medium">No trains found</p>
-                        <p className="text-xs text-muted-foreground">Try another route or date.</p>
+                        <p className="text-xs text-muted-foreground">
+                          {hasRoute ? "Try another route or date." : "No active trains are available right now."}
+                        </p>
                       </div>
                     </TableCell>
                   </TableRow>

@@ -29,6 +29,52 @@ export type Train = {
 
 export type CreateTrainInput = Omit<Train, "_id" | "isActive">;
 
+export type BookingTraveller = {
+  fullName: string;
+  age: number;
+  gender: string;
+  idNumber?: string;
+};
+
+export type CreateBookingInput = {
+  trainId: string;
+  quantity: number;
+  travellers: BookingTraveller[];
+  contactEmail: string;
+  contactPhone: string;
+};
+
+export type Booking = {
+  _id: string;
+  userId: string;
+  trainId: string;
+  trainNumber: string;
+  trainName: string;
+  status: "HELD" | "CONFIRMED" | "EXPIRED";
+  quantity: number;
+  farePerTicketBDT: number;
+  totalBDT: number;
+  travellers: BookingTraveller[];
+  contactEmail: string;
+  contactPhone: string;
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type Payment = {
+  _id: string;
+  bookingId: string;
+  bookingReference?: string;
+  amountBDT: number;
+  provider: "SSLCOMMERZ";
+  environment: "sandbox";
+  status: "PENDING" | "SUCCESS" | "FAILED";
+  transactionId?: string;
+  merchantTranId?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
@@ -52,13 +98,14 @@ export const api = {
     getCurrent: () => request<{ data: { user: AdminUser; session: { expiresAt: string } } }>("/session"),
   },
   search: {
-    trains: (params: { from: string; to: string; date?: string; passengers?: number }) => {
+    trains: (params?: { from?: string; to?: string; date?: string; passengers?: number }) => {
       const query = new URLSearchParams();
-      query.set("from", params.from);
-      query.set("to", params.to);
-      if (params.date) query.set("date", params.date);
-      if (params.passengers) query.set("passengers", String(params.passengers));
-      return request<{ data: Train[] }>(`/search/trains?${query.toString()}`);
+      if (params?.from) query.set("from", params.from);
+      if (params?.to) query.set("to", params.to);
+      if (params?.date) query.set("date", params.date);
+      if (params?.passengers) query.set("passengers", String(params.passengers));
+      const suffix = query.toString();
+      return request<{ data: Train[] }>(`/search/trains${suffix ? `?${suffix}` : ""}`);
     },
     train: (id: string) => request<{ data: Train }>(`/search/trains/${encodeURIComponent(id)}`),
   },
@@ -79,6 +126,28 @@ export const api = {
       request<{ data: Train }>(`/trains/${encodeURIComponent(id)}/deactivate`, {
         method: "PATCH",
       }),
+  },
+  bookings: {
+    get: (id: string) => request<{ data: Booking }>(`/bookings/${encodeURIComponent(id)}`),
+    create: (input: CreateBookingInput) => {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      return request<{ data: Booking }>("/bookings", {
+        method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify(input),
+      });
+    },
+  },
+  payments: {
+    init: (bookingId: string) =>
+      request<{ data: { gatewayUrl: string | null } }>("/payments/init", {
+        method: "POST",
+        body: JSON.stringify({ bookingId }),
+      }),
+    list: () => request<{ data: Payment[] }>("/payments"),
   },
   admin: {
     listUsers: () => request<{ data: AdminUser[] }>("/admin/users"),

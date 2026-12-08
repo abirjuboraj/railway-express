@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ArrowRight, CalendarDays, Minus, Plus, TrainFront } from "lucide-react"
 
@@ -15,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { ProfileUser } from "@/components/passenger/profile-form"
-import type { Train } from "@/lib/api"
+import { api, type Booking, type Train } from "@/lib/api"
 
 type Gender = "Male" | "Female" | "Other"
 type Traveller = { fullName: string; age: string; gender: Gender; idNumber: string }
@@ -54,7 +55,11 @@ export function BookingForm({
   })
   const [contact, setContact] = useState({ email: user.email ?? "", phone: user.phone ?? "" })
   const [notice, setNotice] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [savedBooking, setSavedBooking] = useState<Booking | null>(null)
 
+  const router = useRouter()
   const total = train.fareBDT * passengers
 
   function changePassengerCount(next: number) {
@@ -74,16 +79,45 @@ export function BookingForm({
     setNotice(null)
   }
 
-  function handleContinue() {
+  async function handleContinue() {
+    if (!train._id) {
+      setError("This train cannot be booked.")
+      return
+    }
     if (travellers.some((item) => !item.fullName.trim() || !item.age)) {
-      setNotice("Enter a name and age for every traveller.")
+      setError("Enter a name and age for every traveller.")
       return
     }
     if (!contact.email.trim() || !contact.phone.trim()) {
-      setNotice("Add a contact email and phone number.")
+      setError("Add a contact email and phone number.")
       return
     }
-    setNotice("Traveller details captured locally. Payment will be connected in the next step.")
+
+    setError(null)
+    setNotice(null)
+    setSaving(true)
+
+    try {
+      const result = await api.bookings.create({
+        trainId: String(train._id),
+        quantity: passengers,
+        travellers: travellers.map((item) => ({
+          fullName: item.fullName.trim(),
+          age: Number(item.age),
+          gender: item.gender,
+          idNumber: item.idNumber.trim() || undefined,
+        })),
+        contactEmail: contact.email.trim(),
+        contactPhone: contact.phone.trim(),
+      })
+      setSavedBooking(result.data)
+      setNotice("Booking saved as HELD. Redirecting to payment review…")
+      router.push(`/payment?bookingId=${encodeURIComponent(String(result.data._id))}`)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "We couldn't save this booking.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -220,15 +254,24 @@ export function BookingForm({
           </div>
         </div>
 
-        <Button type="button" onClick={handleContinue} className="mt-6 w-full gap-2">
-          Continue to payment
-          <ArrowRight className="size-4" />
+        <Button type="button" onClick={handleContinue} disabled={saving} className="mt-6 w-full gap-2">
+          {saving ? "Saving booking…" : "Book now"}
+          {!saving && <ArrowRight className="size-4" />}
         </Button>
 
+        {error && <p role="alert" className="mt-4 text-xs text-destructive">{error}</p>}
         {notice && <p className="mt-4 text-xs text-primary">{notice}</p>}
 
+        {savedBooking && (
+          <div className="mt-4 border-t border-border pt-4 text-[11px] text-muted-foreground">
+            <p>Booking ID: <span className="font-mono text-foreground">{String(savedBooking._id)}</span></p>
+            <p>Status: <span className="font-medium text-primary">{savedBooking.status}</span></p>
+            <p>Held until payment is validated</p>
+          </div>
+        )}
+
         <p className="mt-4 text-[11px] leading-5 text-muted-foreground">
-          A 10-minute hold starts after payment is initiated. No booking is saved yet.
+          Your booking stays HELD until SSLCOMMERZ validation succeeds, then it becomes CONFIRMED.
         </p>
         <a href={backHref} className="mt-4 inline-block text-xs font-medium text-primary hover:underline">
           Back to results

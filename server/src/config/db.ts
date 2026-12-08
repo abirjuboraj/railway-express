@@ -22,3 +22,4 @@ export async function connectToMongoDB() {
 }
 
 export const db = client.db(process.env.DB_NAME ?? "railway-express");
+export { client };

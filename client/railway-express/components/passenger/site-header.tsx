@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 
 const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Find Trains", href: "/#search" },
+  { label: "Find Trains", href: "/search" },
   { label: "My Bookings", href: "/bookings" },
   { label: "About Us", href: "/#faq" },
   { label: "Contact", href: "/#contact" },
